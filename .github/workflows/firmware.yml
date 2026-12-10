@@ -1,0 +1,23 @@
+name: Lyra firmware
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - run: docker run --rm -v "$PWD:/project" -w /project espressif/idf:v6.1 bash -c "idf.py build"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lyra-esp32-firmware
+          path: |
+            build/*.bin
+            build/bootloader/bootloader.bin
+            build/partition_table/partition-table.bin
+            build/flasher_args.json
+          if-no-files-found: error
