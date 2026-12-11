@@ -57,3 +57,14 @@ magenta squares and emit POINT coordinates on UART. Calibration is RAM-only
 and repeats on reboot. Median sampling and two stable polls reject noise;
 no writes to SD or NVS. This is a driver qualification candidate, not a
 touch desktop. The default and existing ST7789 profiles leave touch disabled.
+
+## Burrows Touch experimental profile
+
+Operator confirmed four-point calibration on firmware 1bd3a3d.
+The separate burrows profile starts with the same calibration then opens
+a four-tile launcher: Paint (20x20 tap sketchpad, eight inks and clear),
+two-player Reversi, Info and Calibrate. BACK returns home. Paint and
+Reversi state survive app switching in RAM. No persistent calibration,
+drag drawing, networking, file storage or multitasking yet. The original
+touch profile remains available for diagnostic marker testing. Serial
+shell remains available throughout. New desktop needs physical testing.

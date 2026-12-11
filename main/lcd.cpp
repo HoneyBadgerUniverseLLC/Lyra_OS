@@ -69,6 +69,12 @@ bool lcd_start(){
     ESP_LOGI("lyra-lcd","Boot test transmitted; verify orientation, colors and all four edges physically");
     return true;
 }
+bool lcd_draw(RowRenderer render){
+    if(!spi||!render)return false;
+    LCD_TRY(cmd(0x2a,{0,0,0,239}));LCD_TRY(cmd(0x2b,{0,0,1,63}));LCD_TRY(cmd(0x2c));
+    for(int y=0;y<panel_height;++y){render(y,row);LCD_TRY(send(true,row,sizeof row));}
+    return true;
+}
 bool lcd_mark(int x,int y,uint16_t color){
     if(!spi||x<0||x>=panel_width||y<0||y>=panel_height)return false;
     int x0=x>7?x-7:0,x1=x+7<panel_width?x+7:panel_width-1;
@@ -82,5 +88,5 @@ bool lcd_mark(int x,int y,uint16_t color){
 }
 }
 #else
-namespace lyra { bool lcd_start(){return false;} bool lcd_mark(int,int,uint16_t){return false;} }
+namespace lyra { bool lcd_start(){return false;} bool lcd_draw(RowRenderer){return false;} bool lcd_mark(int,int,uint16_t){return false;} }
 #endif

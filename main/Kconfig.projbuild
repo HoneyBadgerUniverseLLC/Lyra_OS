@@ -13,4 +13,8 @@ config LYRA_TOUCH
     bool "Experimental XPT2046 calibration"
     depends on LYRA_PANEL_ST7789
     default n
+config LYRA_BURROWS
+    bool "Experimental Burrows Touch desktop"
+    depends on LYRA_TOUCH
+    default n
 endmenu

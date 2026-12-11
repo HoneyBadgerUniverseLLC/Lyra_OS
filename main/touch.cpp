@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "touch.hpp"
 #include "touch_calibration.hpp"
+#include "burrows_touch.hpp"
 #include "lcd.hpp"
 #include "sdkconfig.h"
 #if CONFIG_LYRA_TOUCH
@@ -14,6 +15,11 @@ bool ready=false,held=false;
 unsigned stage=0,stable=0,released=0;
 lyra::RawTouch samples[4]{},previous{};
 lyra::Calibration cal;
+#if CONFIG_LYRA_BURROWS
+lyra::Burrows desktop;
+void desktop_row(int y,uint8_t (&row)[480]){desktop.row(y,row);}
+void draw_desktop(){if(!lyra::lcd_draw(desktop_row))ESP_LOGW("lyra-touch","Desktop render failed");}
+#endif
 void tick(){esp_rom_delay_us(2);}
 uint8_t transfer(uint8_t data){
     uint8_t r=0;
@@ -71,9 +77,19 @@ void touch_poll(){
         samples[stage++]=s;
         if(stage<4){target();return;}
         if(!cal.fit(samples)){stage=0;ESP_LOGW("lyra-touch","Calibration rejected; repeat four targets");target();return;}
-        ESP_LOGI("lyra-touch","Calibrated (RAM only); tap anywhere to test");
+        ESP_LOGI("lyra-touch","Calibrated (RAM only)");
+#if CONFIG_LYRA_BURROWS
+        draw_desktop();
+#endif
     }else{
-        auto p=cal.map(s);lcd_mark(p.x,p.y,0xf81f);
+        auto p=cal.map(s);
+#if CONFIG_LYRA_BURROWS
+        auto result=desktop.tap(p);
+        if(result==TapResult::Calibrate){stage=0;cal.valid=false;lcd_draw(boot_row);target();}
+        else if(result==TapResult::Redraw)draw_desktop();
+#else
+        lcd_mark(p.x,p.y,0xf81f);
+#endif
         ESP_LOGI("lyra-touch","POINT %d %d",p.x,p.y);
     }
 }
