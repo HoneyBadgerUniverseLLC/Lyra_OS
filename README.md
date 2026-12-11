@@ -5,9 +5,9 @@ Lyra and Vega are peer computers in the Honey Badger Universe. Either should
 be usable alone, or alongside the other through HB Link.
 
 This first development baseline provides a bounded serial shell, portable
-calculator and Life stripe worker, and shared regression fixtures. LCD,
-touch, SD, Wi-Fi and Bluetooth drivers are separate bring-up milestones,
-not working features yet.
+calculator and Life stripe worker, and shared regression fixtures. LCD qualification candidates for ILI9341 and ST7789 render a bounded boot
+test. These have not been physically tested. Touch, SD, Wi-Fi and Bluetooth
+remain separate bring-up milestones.
 
 Run `make test` for host tests, `make host` for the console prototype,
 or build for ESP32 with ESP-IDF 6.1:

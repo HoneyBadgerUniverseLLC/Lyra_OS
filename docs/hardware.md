@@ -13,3 +13,21 @@ Verify the attached serial identity and independently verify recovery
 backup before flash. No proprietary firmware or credentials in Git.
 
 Reference: https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display
+
+## LCD candidate qualification
+
+Serial-only remains the default. Build a specific candidate with
+`idf.py -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.ili9341.defaults" build`
+(or substitute st7789). Use a clean build directory and fresh sdkconfig
+when changing profiles. CI builds all three separately.
+
+The candidates use the shared CYD pin map with a conservative 10 MHz SPI
+clock, 240x320 portrait, a single 480-byte RGB565 row buffer, and no PSRAM.
+ST7789 starts with SPI mode 3 and inversion enabled, ILI9341 with mode 0
+and inversion off. These are test assumptions, not verified board facts.
+No MISO, touch, SD, or expansion pins are driven. Backlight enables only
+after the complete test image transmits. Check border, text, six color
+bars and checkerboard; serial output confirms transfer, not visibility.
+If the screen is wrong, return to the serial profile or factory backup
+before adjusting controller, rotation, inversion or byte ordering.
+Reference: https://www.displayengineer.com/compatible/esp32-2432s028r-cyd

@@ -17,3 +17,5 @@ test: host
 	.host-build/life_stripe_test
 	$(CC) -std=c11 -Wall -Wextra -Werror apps/tesseragrid/engine_test.c -o .host-build/tessera_engine_test
 	.host-build/tessera_engine_test
+	$(CXX) $(CXXFLAGS) src/boot_screen.cpp tests/boot_screen_test.cpp -o .host-build/boot_screen_test
+	.host-build/boot_screen_test

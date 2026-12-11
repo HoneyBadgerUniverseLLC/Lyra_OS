@@ -1,0 +1,12 @@
+menu "Lyra hardware profile"
+choice LYRA_PANEL
+    prompt "LCD controller"
+    default LYRA_PANEL_NONE
+config LYRA_PANEL_NONE
+    bool "Serial only (safe default)"
+config LYRA_PANEL_ILI9341
+    bool "CYD ILI9341 candidate"
+config LYRA_PANEL_ST7789
+    bool "CYD ST7789 candidate"
+endchoice
+endmenu
