@@ -17,4 +17,8 @@ config LYRA_BURROWS
     bool "Experimental Burrows Touch desktop"
     depends on LYRA_TOUCH
     default n
+config LYRA_WIFI
+    bool "Experimental WPA2 station networking"
+    depends on LYRA_BURROWS
+    default n
 endmenu

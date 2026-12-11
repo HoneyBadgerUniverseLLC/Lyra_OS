@@ -25,3 +25,5 @@ test: host
 	.host-build/burrows_touch_test
 	$(CXX) $(CXXFLAGS) src/touch_console.cpp src/shell.cpp src/app_core.cpp tests/touch_console_test.cpp -o .host-build/touch_console_test
 	.host-build/touch_console_test
+	$(CXX) $(CXXFLAGS) src/wifi_input.cpp tests/wifi_input_test.cpp -o .host-build/wifi_input_test
+	.host-build/wifi_input_test

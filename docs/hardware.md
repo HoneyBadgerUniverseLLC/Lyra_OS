@@ -83,3 +83,18 @@ digits, arithmetic operators, SPACE, DEL and ENTER. It runs the same
 native commands as the independent serial shell. Try PING, HELP or
 CALC 2+3. This is a command console, not yet a general text editor.
 Physical reboot and key-input qualification are required.
+
+## Experimental Wi-Fi profile
+
+Operator confirmed saved-calibration/console firmware b4f13da working.
+Separate wifi profile enables station-only WPA2 connectivity. Radio is
+off at boot. Use local USB UART at 115200, WIFI CONNECT, then supply the
+case-sensitive SSID and key in the separate masked-entry prompt. Do not
+put a password on the command line or in logs. ESC cancels. Credentials
+are session-only (driver RAM); no password is stored in NVS. Durable
+credential storage is deferred until an encrypted storage design is
+qualified. WIFI OFF deinitializes the station. WIFI STATUS reports DHCP,
+gateway, DNS and signal. DNS hostname starts an asynchronous lookup;
+DNS displays its result. No listeners, AP mode, or remote control.
+Touch console supports status/diagnostics; credential entry currently
+requires UART. Firmware and actual WPA2/DHCP/DNS must be qualified.

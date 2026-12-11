@@ -4,6 +4,8 @@
 namespace lyra {
 using Output = void(*)(const char*);
 using Recalibrate = bool(*)();
+using Extension = bool(*)(const char*,Output);
+void set_extension(Extension fn);
 void set_recalibrate(Recalibrate fn);
 void execute(const char* line,Output out);
 class Console {
