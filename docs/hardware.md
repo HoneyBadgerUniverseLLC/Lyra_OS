@@ -31,3 +31,11 @@ bars and checkerboard; serial output confirms transfer, not visibility.
 If the screen is wrong, return to the serial profile or factory backup
 before adjusting controller, rotation, inversion or byte ordering.
 Reference: https://www.displayengineer.com/compatible/esp32-2432s028r-cyd
+
+## First light: 2026-12-10
+
+Guition ESP32-2432S028 PCB V1.3, dual USB, ST7789 candidate faee2e5.
+User confirmed visible text, but reported that it is backwards. Adjust
+MADCTL from 0x00 to 0x40 (MX only); keep color order, inversion and SPI
+settings unchanged. Corrected orientation requires a new physical test.
+Serial VER, PING, SYS and HBLIFE 001c0000 returned expected responses.

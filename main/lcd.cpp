@@ -54,7 +54,8 @@ bool lcd_start(){
     LCD_TRY(cmd(0xc0,{0x23}));LCD_TRY(cmd(0xc1,{0x10}));LCD_TRY(cmd(0xc5,{0x3e,0x28}));LCD_TRY(cmd(0xc7,{0x86}));
     LCD_TRY(cmd(0xb1,{0x00,0x18}));LCD_TRY(cmd(0x36,{0x48}));
 #else
-    LCD_TRY(cmd(0x36,{0x00}));
+    // V1.3 dual-USB CYD first-light report: horizontal mirror. Toggle MX only.
+    LCD_TRY(cmd(0x36,{0x40}));
 #endif
     LCD_TRY(cmd(0x3a,{0x55}));LCD_TRY(cmd(0x11));delay(150);
 #if CONFIG_LYRA_PANEL_ST7789
