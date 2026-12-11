@@ -39,3 +39,21 @@ User confirmed visible text, but reported that it is backwards. Adjust
 MADCTL from 0x00 to 0x40 (MX only); keep color order, inversion and SPI
 settings unchanged. Corrected orientation requires a new physical test.
 Serial VER, PING, SYS and HBLIFE 001c0000 returned expected responses.
+
+Orientation correction 936585d flashed on 2026-12-10; user confirmed readable
+text. Serial PING returned PONG. No claim of color accuracy or touch yet.
+
+## Touch qualification candidate
+
+The separate touch profile uses software SPI mode 0 on GPIO25/32/39/33
+and active-low IRQ GPIO36, per published CYD wiring. It preserves SPI3
+for SD. GPIO36/39 input only; no internal pull-up assumed. See
+https://www.displayengineer.com/compatible/esp32-2432s028r-cyd .
+
+Tap each yellow corner square in sequence and release. The accepted square
+turns green; the next turns yellow. Four raw samples determine axis swap,
+direction and scale. Rejected calibration restarts. Subsequent taps draw
+magenta squares and emit POINT coordinates on UART. Calibration is RAM-only
+and repeats on reboot. Median sampling and two stable polls reject noise;
+no writes to SD or NVS. This is a driver qualification candidate, not a
+touch desktop. The default and existing ST7789 profiles leave touch disabled.

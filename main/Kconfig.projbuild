@@ -9,4 +9,8 @@ config LYRA_PANEL_ILI9341
 config LYRA_PANEL_ST7789
     bool "CYD ST7789 candidate"
 endchoice
+config LYRA_TOUCH
+    bool "Experimental XPT2046 calibration"
+    depends on LYRA_PANEL_ST7789
+    default n
 endmenu

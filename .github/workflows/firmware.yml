@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        panel: [serial, ili9341, st7789]
+        panel: [serial, ili9341, st7789, touch]
     steps:
       - uses: actions/checkout@v4
       - run: make test

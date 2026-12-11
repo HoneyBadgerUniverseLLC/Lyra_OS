@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "shell.hpp"
 #include "lcd.hpp"
+#include "touch.hpp"
 #include "sdkconfig.h"
 #include "driver/uart.h"
 #include "esp_log.h"
@@ -14,8 +15,11 @@ extern "C" void app_main(){
     if(err!=ESP_OK){ESP_LOGE("lyra","UART initialization failed: %s",esp_err_to_name(err));return;}
 #if CONFIG_LYRA_PANEL_ILI9341 || CONFIG_LYRA_PANEL_ST7789
     if(!lyra::lcd_start()) ESP_LOGW("lyra","LCD initialization failed; serial shell remains available");
+#if CONFIG_LYRA_TOUCH
+    else if(!lyra::touch_start()) ESP_LOGW("lyra","Touch initialization failed; serial shell remains available");
+#endif
 #endif
     lyra::Console shell;
     output("\r\nLyra/OS 0.1.0-dev | serial bring-up\r\nType HELP.\r\nlyra$ ");
-    for(;;){uint8_t c;if(uart_read_bytes(UART_NUM_0,&c,1,pdMS_TO_TICKS(100))==1)shell.feed(char(c),output);}
+    for(;;){uint8_t c;if(uart_read_bytes(UART_NUM_0,&c,1,pdMS_TO_TICKS(25))==1)shell.feed(char(c),output);lyra::touch_poll();}
 }
