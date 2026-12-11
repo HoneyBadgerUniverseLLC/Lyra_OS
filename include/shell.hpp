@@ -3,6 +3,8 @@
 #include <cstddef>
 namespace lyra {
 using Output = void(*)(const char*);
+using Recalibrate = bool(*)();
+void set_recalibrate(Recalibrate fn);
 void execute(const char* line,Output out);
 class Console {
     char line_[192]{};

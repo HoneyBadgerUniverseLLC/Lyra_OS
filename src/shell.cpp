@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <cctype>
 namespace lyra {
+namespace { Recalibrate recalibrate=nullptr; }
+void set_recalibrate(Recalibrate fn){recalibrate=fn;}
 void execute(const char* line,Output out){
     if(!line||!out)return;
     char input[192]{};
@@ -14,10 +16,11 @@ void execute(const char* line,Output out){
     if(n>=sizeof input){out("Command too long.\r\n");return;}
     for(std::size_t i=0;i<n;++i)input[i]=char(std::toupper(static_cast<unsigned char>(line[i])));
     if(!n)return;
-    if(!std::strcmp(input,"HELP"))out("HELP VER SYS APPS PING CALC expression HBLIFE hex\r\n");
+    if(!std::strcmp(input,"HELP"))out("HELP VER SYS APPS PING CALC expression HBLIFE hex CALIBRATE\r\n");
     else if(!std::strcmp(input,"VER"))out("Lyra/OS 0.1.0-dev | Honey Badger Universe LLC\r\n");
-    else if(!std::strcmp(input,"SYS"))out("Lyra/OS: ESP32 CYD target; serial shell. LCD/touch/network pending.\r\n");
+    else if(!std::strcmp(input,"SYS"))out("Lyra/OS: ESP32 CYD target; hardware depends on firmware profile. Network pending.\r\n");
     else if(!std::strcmp(input,"APPS"))out("CALC | HBLIFE (bounded Life worker)\r\n");
+    else if(!std::strcmp(input,"CALIBRATE"))out(recalibrate&&recalibrate()?"Calibration restarted.\r\n":"Touch not available.\r\n");
     else if(!std::strcmp(input,"PING"))out("PONG\r\n");
     else if(!std::strncmp(input,"CALC ",5)){
         int64_t value=0;char buffer[48];

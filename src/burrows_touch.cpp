@@ -2,6 +2,7 @@
 #include "burrows_touch.hpp"
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 namespace lyra {
 namespace {
 constexpr auto bg=rgb(18,48,55),tile=rgb(45,88,96),fg=rgb(245,245,235),accent=rgb(240,200,80);
@@ -17,9 +18,11 @@ TapResult Burrows::tap(TouchPoint p){
         else if(rect(x,y,124,48,108,104))page_=Page::Reversi;
         else if(rect(x,y,8,160,108,104))page_=Page::Info;
         else if(rect(x,y,124,160,108,104))return TapResult::Calibrate;
+        else if(rect(x,y,8,272,224,40))page_=Page::Console;
         else return TapResult::None;
         return TapResult::Redraw;
     }
+    if(page_==Page::Console)return console_.tap(p)?TapResult::Redraw:TapResult::None;
     if(page_==Page::Paint){
         if(rect(x,y,20,42,200,200))pixels_[((y-42)/10)*20+(x-20)/10]=ink_;
         else if(rect(x,y,8,250,224,28))ink_=uint8_t((x-8)/28);
@@ -46,12 +49,25 @@ uint16_t Burrows::pixel(int x,int y) const{
             if(text(a+8,b+40, i==3?1:2,names[i]))return fg;
             if(rect(x,y,a,b,108,104))return tile;
         }
-        if(text(12,292,2,"TAP TO OPEN"))return fg;
+        if(text(76,284,2,"CONSOLE"))return fg;
+        if(rect(x,y,8,272,224,40))return tile;
         return bg;
     }
-    const char* titles[]={"","PAINT","REVERSI","INFO"};
+    const char* titles[]={"","PAINT","REVERSI","INFO","CONSOLE"};
     if(text(8,12,2,"BACK")||text(88,12,2,titles[int(page_)]))return fg;
     if(y<36)return tile;
+    if(page_==Page::Console){
+        for(unsigned i=0;i<console_rows;++i)if(text(4,40+11*int(i),1,console_.line(i)))return fg;
+        if(text(4,136,1,">")||text(12,136,1,console_.input()))return accent;
+        if(rect(x,y,0,130,240,26))return rgb(8,25,29);
+        unsigned n;auto keys=touch_keys(n);
+        for(unsigned i=0;i<n;++i){auto k=keys[i];if(!rect(x,y,k.x,k.y,k.w,k.h))continue;
+            int width=int(std::strlen(k.label))*12;
+            if(text(k.x+(k.w-width)/2,k.y+(k.h-14)/2,2,k.label))return fg;
+            return rect(x,y,k.x+1,k.y+1,k.w-2,k.h-2)?tile:bg;
+        }
+        return bg;
+    }
     if(page_==Page::Paint){
         if(rect(x,y,20,42,200,200))return colors[pixels_[((y-42)/10)*20+(x-20)/10]];
         if(rect(x,y,8,250,224,28)){

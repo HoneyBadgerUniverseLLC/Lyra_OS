@@ -21,5 +21,7 @@ test: host
 	.host-build/boot_screen_test
 	$(CXX) $(CXXFLAGS) src/touch_calibration.cpp tests/touch_calibration_test.cpp -o .host-build/touch_calibration_test
 	.host-build/touch_calibration_test
-	$(CXX) $(CXXFLAGS) src/boot_screen.cpp src/burrows_touch.cpp src/reversi.cpp tests/burrows_touch_test.cpp -o .host-build/burrows_touch_test
+	$(CXX) $(CXXFLAGS) src/boot_screen.cpp src/burrows_touch.cpp src/touch_console.cpp src/shell.cpp src/app_core.cpp src/reversi.cpp tests/burrows_touch_test.cpp -o .host-build/burrows_touch_test
 	.host-build/burrows_touch_test
+	$(CXX) $(CXXFLAGS) src/touch_console.cpp src/shell.cpp src/app_core.cpp tests/touch_console_test.cpp -o .host-build/touch_console_test
+	.host-build/touch_console_test

@@ -68,3 +68,18 @@ Reversi state survive app switching in RAM. No persistent calibration,
 drag drawing, networking, file storage or multitasking yet. The original
 touch profile remains available for diagnostic marker testing. Serial
 shell remains available throughout. New desktop needs physical testing.
+
+## Saved calibration and touch console
+
+Operator confirmed Burrows Touch working on 56e570b. New Burrows profile
+stores a versioned, checksummed calibration record in the dedicated
+lyra_touch NVS namespace. Missing or invalid records fall back to four
+targets; NVS errors never trigger a partition erase. CALIBRATE via UART
+or the launcher repeats the procedure, saving only a valid result.
+Diagnostic touch profile remains RAM-only.
+
+CONSOLE opens a bounded QWERTY-style uppercase touch keyboard with
+digits, arithmetic operators, SPACE, DEL and ENTER. It runs the same
+native commands as the independent serial shell. Try PING, HELP or
+CALC 2+3. This is a command console, not yet a general text editor.
+Physical reboot and key-input qualification are required.

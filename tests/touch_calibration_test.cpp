@@ -13,6 +13,10 @@ int main(){
         }
         Calibration c;assert(c.fit(raw));
         for(int i=0;i<4;++i){auto p=c.map(raw[i]);assert(p.x==targets[i].x&&p.y==targets[i].y);}
+        uint8_t b[calibration_bytes];assert(c.encode(b));
+        Calibration restored;assert(restored.decode(b));
+        for(int i=0;i<4;++i){auto p=restored.map(raw[i]);assert(p.x==targets[i].x&&p.y==targets[i].y);}
+        for(unsigned i=0;i<calibration_bytes;++i){b[i]^=1;assert(!restored.decode(b));b[i]^=1;}
         auto p=c.map({2000,2000});assert(p.x==119&&p.y==159);
     }
     RawTouch bad[4]={{100,100},{100,100},{100,100},{100,100}};

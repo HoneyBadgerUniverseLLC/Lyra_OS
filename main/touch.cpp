@@ -9,6 +9,10 @@
 #include "esp_rom_sys.h"
 #include "esp_log.h"
 #include <algorithm>
+#if CONFIG_LYRA_BURROWS
+#include "nvs.h"
+#include "nvs_flash.h"
+#endif
 namespace {
 constexpr auto clk=GPIO_NUM_25,mosi=GPIO_NUM_32,cs=GPIO_NUM_33,miso=GPIO_NUM_39,irq=GPIO_NUM_36;
 bool ready=false,held=false;
@@ -17,6 +21,23 @@ lyra::RawTouch samples[4]{},previous{};
 lyra::Calibration cal;
 #if CONFIG_LYRA_BURROWS
 lyra::Burrows desktop;
+bool storage_ready=false;
+bool load_cal(){
+    nvs_handle_t handle;
+    if(nvs_open("lyra_touch",NVS_READONLY,&handle)!=ESP_OK)return false;
+    uint8_t bytes[lyra::calibration_bytes];size_t n=sizeof bytes;
+    auto err=nvs_get_blob(handle,"panel_v1",bytes,&n);nvs_close(handle);
+    return err==ESP_OK&&n==sizeof bytes&&cal.decode(bytes);
+}
+bool save_cal(){
+    if(!storage_ready)return false;
+    uint8_t bytes[lyra::calibration_bytes];if(!cal.encode(bytes))return false;
+    nvs_handle_t handle;
+    if(nvs_open("lyra_touch",NVS_READWRITE,&handle)!=ESP_OK)return false;
+    auto err=nvs_set_blob(handle,"panel_v1",bytes,sizeof bytes);
+    if(err==ESP_OK)err=nvs_commit(handle);
+    nvs_close(handle);return err==ESP_OK;
+}
 void desktop_row(int y,uint8_t (&row)[480]){desktop.row(y,row);}
 void draw_desktop(){if(!lyra::lcd_draw(desktop_row))ESP_LOGW("lyra-touch","Desktop render failed");}
 #endif
@@ -58,7 +79,19 @@ bool touch_start(){
     // Preload inactive chip-select before enabling the output.
     if(gpio_set_level(cs,1)!=ESP_OK||gpio_config(&out)!=ESP_OK||gpio_config(&in)!=ESP_OK)return false;
     gpio_set_level(cs,1);gpio_set_level(clk,0);gpio_set_level(mosi,0);
-    ready=true;target();return true;
+    ready=true;
+#if CONFIG_LYRA_BURROWS
+    // Never erase or reformat NVS on initialization failure.
+    auto err=nvs_flash_init();storage_ready=err==ESP_OK;
+    if(!storage_ready)ESP_LOGW("lyra-touch","NVS unavailable: %s; calibration is RAM-only",esp_err_to_name(err));
+    if(storage_ready&&load_cal()){stage=4;held=true;ESP_LOGI("lyra-touch","Saved calibration restored");draw_desktop();return true;}
+#endif
+    target();return true;
+}
+bool touch_recalibrate(){
+    if(!ready)return false;
+    stage=0;stable=0;held=true;released=0;cal.valid=false;
+    lcd_draw(boot_row);target();return true;
 }
 void touch_poll(){
     if(!ready)return;
@@ -77,15 +110,18 @@ void touch_poll(){
         samples[stage++]=s;
         if(stage<4){target();return;}
         if(!cal.fit(samples)){stage=0;ESP_LOGW("lyra-touch","Calibration rejected; repeat four targets");target();return;}
-        ESP_LOGI("lyra-touch","Calibrated (RAM only)");
-#if CONFIG_LYRA_BURROWS
+        #if CONFIG_LYRA_BURROWS
+        if(save_cal())ESP_LOGI("lyra-touch","Calibration saved");
+        else ESP_LOGW("lyra-touch","Calibration RAM-only; saving failed");
         draw_desktop();
+#else
+        ESP_LOGI("lyra-touch","Calibrated (RAM only)");
 #endif
     }else{
         auto p=cal.map(s);
 #if CONFIG_LYRA_BURROWS
         auto result=desktop.tap(p);
-        if(result==TapResult::Calibrate){stage=0;cal.valid=false;lcd_draw(boot_row);target();}
+        if(result==TapResult::Calibrate){touch_recalibrate();}
         else if(result==TapResult::Redraw)draw_desktop();
 #else
         lcd_mark(p.x,p.y,0xf81f);
@@ -95,5 +131,5 @@ void touch_poll(){
 }
 }
 #else
-namespace lyra { bool touch_start(){return false;} void touch_poll(){} }
+namespace lyra { bool touch_start(){return false;} void touch_poll(){} bool touch_recalibrate(){return false;} }
 #endif
