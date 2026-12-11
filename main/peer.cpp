@@ -54,7 +54,13 @@ struct Session {
 int qualify(){Session s;char line[516],nonce[33];if(!s.open()||!s.line(line,sizeof line)||!lyra::peer_greeting(line,nonce)||!s.request(nonce,0,"PING")||!s.line(line,sizeof line)||strcmp(line,"PONG"))return 3;
  if(!s.request(nonce,1,"RUN HBLIFE 001c0000")||!s.line(line,sizeof line)||strcmp(line,"OK"))return 3;
  char output[64]{};size_t used=0;bool done=false;for(unsigned i=0;i<12;++i){if(!s.line(line,sizeof line))return 3;if(!strcmp(line,"DONE")){done=true;break;}if(strncmp(line,"O ",2))return 3;size_t n=strlen(line+2);if(n%2||n/2>=sizeof output-used||!lyra::decode_hex(line+2,reinterpret_cast<uint8_t*>(output+used),n/2))return 3;used+=n/2;}
- if(!done)return 3;char local[17],expected[32];if(!vega::life_stripe("001c0000",local))return 5;snprintf(expected,sizeof expected,"HBLIFE %s\r\n",local);s.request(nonce,2,"QUIT");return used==strlen(expected)&&!memcmp(output,expected,used)?2:5;}
+ if(!done){return 3;}
+ char local[17],expected[32];
+ if(!vega::life_stripe("001c0000",local)){return 5;}
+ snprintf(expected,sizeof expected,"HBLIFE %s\r\n",local);
+ s.request(nonce,2,"QUIT");
+ return used==strlen(expected)&&!memcmp(output,expected,used)?2:5;
+}
 void worker(void*){int r=qualify();lyra::secure_wipe(credential,sizeof credential);state.store(r);vTaskDelete(nullptr);}
 }
 namespace lyra {
