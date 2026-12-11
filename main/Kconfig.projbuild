@@ -21,4 +21,8 @@ config LYRA_WIFI
     bool "Experimental WPA2 station networking"
     depends on LYRA_BURROWS
     default n
+config LYRA_PEER
+    bool "Experimental outbound Vega peer qualification"
+    depends on LYRA_WIFI
+    default n
 endmenu

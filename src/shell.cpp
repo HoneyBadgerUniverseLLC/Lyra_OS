@@ -18,7 +18,7 @@ void execute(const char* line,Output out){
     for(std::size_t i=0;i<n;++i)input[i]=char(std::toupper(static_cast<unsigned char>(line[i])));
     if(!n)return;
     if(extension&&extension(input,out))return;
-    if(!std::strcmp(input,"HELP"))out("HELP VER SYS APPS PING CALC expression HBLIFE hex CALIBRATE WIFI DNS\r\n");
+    if(!std::strcmp(input,"HELP"))out("HELP VER SYS APPS PING CALC expression HBLIFE hex CALIBRATE WIFI DNS PEER\r\n");
     else if(!std::strcmp(input,"VER"))out("Lyra/OS 0.1.0-dev | Honey Badger Universe LLC\r\n");
     else if(!std::strcmp(input,"SYS"))out("Lyra/OS: ESP32 CYD target; hardware depends on firmware profile. Use WIFI STATUS for network.\r\n");
     else if(!std::strcmp(input,"APPS"))out("CALC | HBLIFE (bounded Life worker)\r\n");

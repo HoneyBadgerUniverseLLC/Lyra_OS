@@ -27,3 +27,5 @@ test: host
 	.host-build/touch_console_test
 	$(CXX) $(CXXFLAGS) src/wifi_input.cpp tests/wifi_input_test.cpp -o .host-build/wifi_input_test
 	.host-build/wifi_input_test
+	$(CXX) $(CXXFLAGS) tests/peer_wire_test.cpp -o .host-build/peer_wire_test
+	.host-build/peer_wire_test

@@ -26,3 +26,28 @@ control; Bluetooth as separate opt-in experiment. No assumption of PSRAM,
 identical GPIO, or full framebuffer on Lyra. Use RGB565 strip buffers and
 touch hit testing. Require physical tests on both boards before marking
 common features qualified. Preserve independent operation on link loss.
+
+## Outbound authenticated peer qualification
+
+The separate `peer` firmware profile keeps the existing Wi-Fi profile
+available. From the local USB console, connect Wi-Fi, then run
+`PEER TEST <Vega IPv4>` and enter the existing Vega TLS PSK at the
+separate masked prompt. `PEER STATUS` reports progress and result.
+The address must be an on-link unicast host other than Lyra or its gateway.
+No incoming listener or arbitrary remote command is added to Lyra.
+
+The test negotiates only TLS 1.2 PSK-AES128-GCM-SHA256 (identity `vega`),
+validates VEGA1 framing, sends sequence-authenticated PING and a bounded
+HBLIFE request, and compares the returned stripe with Lyra's local result.
+The task has a finite deadline and wipes the one-shot credential from its
+input and staging buffers. TLS and PSA key handles are freed on exit.
+Do not put the key on the shell command line, in source, or in a log.
+
+The existing Vega PSK grants access to Vega's wider remote allowlist;
+this is a trusted bench-only interoperability test, not scoped peer
+pairing. A dedicated per-peer credential and bidirectional authenticated
+transport are still required for deployment. No plaintext fallback.
+TLS 1.2 PSK does not provide forward secrecy. Internal RAM availability,
+negative authentication, interruption recovery, and physical HBLIFE
+round-trip must be qualified before promotion. No Vega firmware change
+is needed for the initial outbound test.

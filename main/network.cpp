@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "network.hpp"
+#include "peer.hpp"
 #include "wifi_input.hpp"
 #include "sdkconfig.h"
 #include <cstring>
@@ -19,7 +20,8 @@ namespace {
 esp_netif_t* sta=nullptr;
 bool initialized=false,started=false,retry=false,serial_context=false;
 TickType_t attempted=0;
-enum class Entry {None,Ssid,Pass};
+enum class Entry {None,Ssid,Pass,PeerKey};
+uint32_t peer_address=0;
 Entry entry=Entry::None;
 char ssid[33]{},pass[65]{};
 unsigned used=0;
@@ -125,14 +127,25 @@ void network_serial_context(bool active){
 #endif
 }
 bool network_command(const char* line,Output out){
-    if(std::strncmp(line,"WIFI",4)!=0&&std::strncmp(line,"DNS",3)!=0)return false;
+    if(std::strncmp(line,"WIFI",4)!=0&&std::strncmp(line,"DNS",3)!=0&&std::strncmp(line,"PEER",4)!=0)return false;
 #if CONFIG_LYRA_WIFI
-    if(!std::strcmp(line,"WIFI")||!std::strcmp(line,"WIFI HELP"))out("WIFI CONNECT / STATUS / OFF\r\nDNS host / DNS\r\n");
+    if(!std::strcmp(line,"PEER")||!std::strcmp(line,"PEER STATUS"))out(peer_status());
+#if CONFIG_LYRA_PEER
+    else if(!std::strncmp(line,"PEER TEST ",10)){
+        if(!serial_context||peer_busy()||dns_state.load()==1){out("Use local USB serial; peer and DNS must be idle.\r\n");return true;}
+        esp_netif_ip_info_t ip{};in_addr dest{};
+        if(!online(ip)||inet_pton(AF_INET,line+10,&dest)!=1||dest.s_addr==ip.ip.addr||dest.s_addr==ip.gw.addr||(dest.s_addr&ip.netmask.addr)!=(ip.ip.addr&ip.netmask.addr)||(dest.s_addr&~ip.netmask.addr)==0||(dest.s_addr&~ip.netmask.addr)==~ip.netmask.addr){out("Use an on-link peer IPv4 address.\r\n");return true;}
+        clear_entry();peer_address=dest.s_addr;entry=Entry::PeerKey;skip_lf=true;last_input=xTaskGetTickCount();out("Vega PSK (64 hex, hidden; ESC cancels): ");
+    }
+#endif
+    else if(!std::strcmp(line,"WIFI")||!std::strcmp(line,"WIFI HELP"))out("WIFI CONNECT / STATUS / OFF\r\nDNS host / DNS\r\n");
     else if(!std::strcmp(line,"WIFI STATUS"))status(out);
     else if(!std::strcmp(line,"WIFI OFF")){
-        if(dns_state.load()==1)out("DNS busy; retry after lookup.\r\n");
+        if(peer_busy())out("Peer busy; retry after qualification.\r\n");
+        else if(dns_state.load()==1)out("DNS busy; retry after lookup.\r\n");
         else if(stop(out))out("Wi-Fi off; session credentials discarded.\r\n");
     }else if(!std::strcmp(line,"WIFI CONNECT")){
+        if(peer_busy()){out("Peer busy; retry after qualification.\r\n");return true;}
         if(!serial_context){out("Use local USB serial for Wi-Fi setup.\r\n");return true;}
         if(dns_state.load()==1){out("DNS busy; retry after lookup.\r\n");return true;}
         clear_entry();entry=Entry::Ssid;skip_lf=true;last_input=xTaskGetTickCount();
@@ -140,7 +153,8 @@ bool network_command(const char* line,Output out){
     }else if(!std::strcmp(line,"DNS"))dns_result(out);
     else if(!std::strncmp(line,"DNS ",4)){
         esp_netif_ip_info_t ip{};
-        if(!online(ip))out("Connect Wi-Fi first.\r\n");
+        if(peer_busy())out("Peer busy; retry after qualification.\r\n");
+        else if(!online(ip))out("Connect Wi-Fi first.\r\n");
         else if(dns_state.load()==1)out("DNS lookup already running.\r\n");
         else if(!valid_dns_name(line+4))out("Invalid hostname.\r\n");
         else{std::strcpy(dns_host,line+4);dns_address[0]=0;dns_state.store(1);
@@ -165,11 +179,12 @@ bool network_serial_feed(char c,Output out){
         skip_lf=c=='\r';out("\r\n");
         if(overflow||!used){clear_entry();out("Invalid entry.\r\nlyra$ ");return true;}
         if(entry==Entry::Ssid){entry=Entry::Pass;used=0;out("WPA2 key (hidden): ");}
+        else if(entry==Entry::PeerKey){bool ok=peer_start(peer_address,pass);clear_entry();out(ok?"Peer test started. Use PEER STATUS.\r\n":"Peer test could not start.\r\n");out("lyra$ ");}
         else{connect(out);clear_entry();out("lyra$ ");}
     }else if(c==8||c==127){
         if(used&&!overflow){buf[--used]=0;out("\b \b");}
     }else if(c>=32&&c<=126){
-        if(used<cap-1&&!overflow){buf[used++]=c;buf[used]=0;char echo[]={entry==Entry::Pass?'*':c,0};out(echo);}
+        if(used<cap-1&&!overflow){buf[used++]=c;buf[used]=0;char echo[]={entry!=Entry::Ssid?'*':c,0};out(echo);}
         else overflow=true;
     }
     return true;
