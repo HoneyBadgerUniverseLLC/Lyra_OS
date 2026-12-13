@@ -23,7 +23,7 @@ extern "C" void app_main(){
 #endif
     lyra::set_extension(lyra::network_command);
     lyra::set_recalibrate(lyra::touch_recalibrate);
-    lyra::Console shell;
+    static lyra::Console shell;
     output("\r\nLyra/OS 0.1.0-dev | serial console\r\nType HELP.\r\nlyra$ ");
     for(;;){uint8_t c;if(uart_read_bytes(UART_NUM_0,&c,1,pdMS_TO_TICKS(25))==1){
         if(!lyra::network_serial_feed(char(c),output)){

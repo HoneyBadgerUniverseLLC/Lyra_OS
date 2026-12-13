@@ -21,4 +21,11 @@ int main(){
     uint8_t row[480];for(int y=0;y<320;++y)d.row(y,row);
     assert(d.tap({10,10})==TapResult::Redraw);
     assert(d.tap({140,170})==TapResult::Calibrate);
+    assert(d.tap({180,290})==TapResult::Redraw&&d.page()==Page::Tessera);
+    auto before=d.pixel(11,59);
+    assert(d.tap({11,59})==TapResult::Redraw&&d.pixel(11,59)!=before);
+    assert(d.tap({20,300})==TapResult::Redraw);
+    assert(d.tap({165,300})==TapResult::Redraw);
+    assert(d.tap({208,300})==TapResult::Redraw);
+    assert(d.tap({10,10})==TapResult::Redraw&&d.page()==Page::Home);
 }

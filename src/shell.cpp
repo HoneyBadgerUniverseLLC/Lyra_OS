@@ -18,11 +18,12 @@ void execute(const char* line,Output out){
     for(std::size_t i=0;i<n;++i)input[i]=char(std::toupper(static_cast<unsigned char>(line[i])));
     if(!n)return;
     if(extension&&extension(input,out))return;
-    if(!std::strcmp(input,"HELP"))out("HELP VER SYS APPS PING CALC expression HBLIFE hex CALIBRATE WIFI DNS PEER\r\n");
+    if(!std::strcmp(input,"HELP"))out("HELP VER SYS APPS PILOT PING CALC expression HBLIFE hex CALIBRATE WIFI DNS PEER\r\n");
     else if(!std::strcmp(input,"VER"))out("Lyra/OS 0.1.0-dev | Honey Badger Universe LLC\r\n");
     else if(!std::strcmp(input,"SYS"))out("Lyra/OS: ESP32 CYD target; hardware depends on firmware profile. Use WIFI STATUS for network.\r\n");
-    else if(!std::strcmp(input,"APPS"))out("CALC | HBLIFE (bounded Life worker)\r\n");
+    else if(!std::strcmp(input,"APPS"))out("CALC | PILOT (console) | TESSERA (touch) | HBLIFE (bounded Life worker)\r\n");
     else if(!std::strcmp(input,"CALIBRATE"))out(recalibrate&&recalibrate()?"Calibration restarted.\r\n":"Touch not available.\r\n");
+    else if(!std::strcmp(input,"TESSERA"))out("Open TESSERA from the touch desktop.\r\n");
     else if(!std::strcmp(input,"PING"))out("PONG\r\n");
     else if(!std::strncmp(input,"CALC ",5)){
         int64_t value=0;char buffer[48];
@@ -36,12 +37,14 @@ void execute(const char* line,Output out){
     }else out("Unknown command. Type HELP.\r\n");
 }
 void Console::feed(char c,Output out){
+    if(c=='\n'&&last_cr_){last_cr_=false;return;}
+    last_cr_=c=='\r';
     if(c=='\r'||c=='\n'){
-        if(!length_&&!overflow_)return;
+        if(!length_&&!overflow_&&!pilot_.waiting())return;
         out("\r\n");
         if(overflow_)out("Command too long.\r\n");
-        else{line_[length_]=0;execute(line_,out);}
-        length_=0;overflow_=false;out("lyra$ ");
+        else{line_[length_]=0;if(!pilot_.submit(line_,out))execute(line_,out);}
+        length_=0;overflow_=false;if(!pilot_.active())out("lyra$ ");
     }else if(c==8||c==127){
         if(length_&&!overflow_){--length_;out("\b \b");}
     }else if(c>=32&&c<=126){

@@ -14,5 +14,9 @@ int main(){
     assert(result=="PING\r\nPONG\r\nlyra$ ");result.clear();
     for(int i=0;i<200;++i)shell.feed('A',output);
     shell.feed('\n',output);assert(result.find("Command too long.")!=std::string::npos);
+    result.clear();
+    for(char c:std::string("PILOT\r\nA:$A\r\nT:$A\r\nE:\r\n/RUN\r\nFred\r\n/QUIT\r\n"))shell.feed(c,output);
+    assert(result.find("Fred\r\n[END]")!=std::string::npos);
+    assert(result.find("PILOT closed.")!=std::string::npos);
     result.clear();lyra::execute("REBOOT",output);assert(result.find("Unknown command.")==0);
 }

@@ -19,3 +19,5 @@ No flash until board revision, recovery backup and firmware are verified.
 See docs/peer-platform.md and docs/hardware.md.
 
 GPL-3.0-only. Honey Badger Universe LLC.
+
+[Universal applications: HB PILOT and TesseraGrid](docs/UNIVERSAL_APPS.md)

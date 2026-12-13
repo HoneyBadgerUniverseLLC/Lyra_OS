@@ -11,10 +11,18 @@ K(0,1,'A',"A"),K(1,1,'S',"S"),K(2,1,'D',"D"),K(3,1,'F',"F"),K(4,1,'G',"G"),K(5,1
 K(0,2,'Z',"Z"),K(1,2,'X',"X"),K(2,2,'C',"C"),K(3,2,'V',"V"),K(4,2,'B',"B"),K(5,2,'N',"N"),K(6,2,'M',"M"),K(7,2,'+',"+"),K(8,2,'*',"*"),K(9,2,'/',"/"),
 K(0,3,'1',"1"),K(1,3,'2',"2"),K(2,3,'3',"3"),K(3,3,'4',"4"),K(4,3,'5',"5"),K(5,3,'6',"6"),K(6,3,'7',"7"),K(7,3,'8',"8"),K(8,3,'9',"9"),K(9,3,'0',"0"),
 #undef K
-{0,280,96,40,' ',"SPACE"},{96,280,72,40,8,"DEL"},{168,280,72,40,13,"ENTER"}
+{0,280,72,40,' ',"SPACE"},{72,280,48,40,1,"SYM"},{120,280,48,40,8,"DEL"},{168,280,72,40,13,"ENTER"}
+};
+constexpr Key symbols[]={
+#define K(col,row,c,s) {col*24,160+row*30,24,30,c,s}
+K(0,0,':',":"),K(1,0,'#',"#"),K(2,0,'$',"$"),K(3,0,'%',"%"),K(4,0,'=',"="),K(5,0,'<',"<"),K(6,0,'>',">"),K(7,0,',',","),K(8,0,'?',"?"),K(9,0,'!',"!"),
+K(0,1,'1',"1"),K(1,1,'2',"2"),K(2,1,'3',"3"),K(3,1,'4',"4"),K(4,1,'5',"5"),K(5,1,'6',"6"),K(6,1,'7',"7"),K(7,1,'8',"8"),K(8,1,'9',"9"),K(9,1,'0',"0"),
+K(0,2,'+',"+"),K(1,2,'-',"-"),K(2,2,'*',"*"),K(3,2,'/',"/"),K(4,2,'.',"."),K(5,2,'_',"_"),K(6,2,'(',"("),K(7,2,')',")"),
+#undef K
+{0,280,72,40,' ',"SPACE"},{72,280,48,40,1,"ABC"},{120,280,48,40,8,"DEL"},{168,280,72,40,13,"ENTER"}
 };
 }
-const Key* touch_keys(unsigned& n){n=sizeof keys/sizeof keys[0];return keys;}
+const Key* touch_keys(unsigned& n,bool symbol_mode){if(symbol_mode){n=sizeof symbols/sizeof symbols[0];return symbols;}n=sizeof keys/sizeof keys[0];return keys;}
 TouchConsole* TouchConsole::active_=nullptr;
 void TouchConsole::newline(){
     for(unsigned i=0;i<console_rows-1;++i)std::memcpy(lines_[i],lines_[i+1],console_columns+1);
@@ -31,16 +39,17 @@ void TouchConsole::append(const char* s){
 }
 void TouchConsole::output(const char* s){if(active_)active_->append(s);}
 bool TouchConsole::tap(TouchPoint p){
-    unsigned n;auto keys=touch_keys(n);
+    unsigned n;auto keys=touch_keys(n,symbols_);
     for(unsigned i=0;i<n;++i){auto k=keys[i];
         if(p.x<k.x||p.y<k.y||p.x>=k.x+k.w||p.y>=k.y+k.h)continue;
-        if(k.value==8){if(length_)input_[--length_]=0;}
+        if(k.value==1){symbols_=!symbols_;}
+        else if(k.value==8){if(length_)input_[--length_]=0;}
         else if(k.value==13){
-            if(!length_)return false;
+            if(!length_&&!pilot_.waiting())return false;
             append("> ");append(input_);newline();
             // CALIBRATE is intentionally kept in the desktop tile / UART.
-            if(!std::strcmp(input_,"CALIBRATE"))append("USE HOME CALIBRATE\n");
-            else{active_=this;execute(input_,output);active_=nullptr;}
+            if(!pilot_.active()&&!std::strcmp(input_,"CALIBRATE"))append("USE HOME CALIBRATE\n");
+            else{active_=this;if(!pilot_.submit(input_,output))execute(input_,output);active_=nullptr;}
             length_=0;input_[0]=0;
         }else if(length_<sizeof input_-1){input_[length_++]=k.value;input_[length_]=0;}
         return true;

@@ -5,6 +5,10 @@ host:
 	mkdir -p .host-build
 	$(CXX) $(CXXFLAGS) src/shell.cpp src/app_core.cpp tools/host.cpp -o .host-build/lyra
 test: host
+	$(CXX) $(CXXFLAGS) tests/pilot_session_test.cpp -o .host-build/pilot_session_test
+	.host-build/pilot_session_test
+	$(CXX) -std=c++17 -Wall -Wextra -Werror -Iinclude tests/pilot_conformance.cpp -o .host-build/pilot_conformance
+	python3 tests/pilot_conformance.py
 	$(CXX) $(CXXFLAGS) src/shell.cpp src/app_core.cpp tests/shell_test.cpp -o .host-build/shell_test
 	.host-build/shell_test
 	$(CXX) $(CXXFLAGS) src/app_core.cpp tests/app_core_test.cpp -o .host-build/app_core_test
