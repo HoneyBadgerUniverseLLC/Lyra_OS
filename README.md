@@ -20,4 +20,4 @@ or build for ESP32 with ESP-IDF 6.1:
 No flash until board revision, recovery backup and firmware are verified.
 See docs/peer-platform.md and docs/hardware.md.
 
-GPL-3.0-only. Honey Badger Universe LLC.
+[GPL-3.0-only](LICENSE). Honey Badger Universe LLC.
