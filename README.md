@@ -1,5 +1,7 @@
 # Lyra/OS
 
+[Start here: User guide](docs/USER_GUIDE.md) | [Technical guide](docs/TECHNICAL_GUIDE.md)
+
 A small operating environment for the ESP32 Cheap Yellow Display (CYD).
 Lyra and Vega are peer computers in the Honey Badger Universe. Either should
 be usable alone, or alongside the other through HB Link.
